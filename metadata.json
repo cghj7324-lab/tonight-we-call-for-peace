@@ -1,0 +1,5 @@
+{
+  "name": "今夜我们呼唤和平",
+  "description": "用和平声波疗愈地表伤痕的诗性交互式 3D 地球体验",
+  "requestFramePermissions": ["microphone"]
+}
