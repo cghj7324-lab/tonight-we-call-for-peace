@@ -39,6 +39,20 @@ The experience turns participation into a visual transformation:
 
 这不是一张被动观看的地图，而是一个由声音共同改变的和平沙盘。
 
+## Design language / 设计语言
+
+### Visual translation & interaction / 视觉符号与交互
+
+<img src="docs/images/visual-translation-and-interaction.png" alt="Visual translation system and interaction design for the peace globe" width="100%" />
+
+Conflict is translated into wounds, embers and muted terrain; peace is expressed through doves, sound waves and flowers. The interaction connects these symbols through a four-step journey from observation to voice, transformation and memory.
+
+### From spec to web / 从设计规范到可运行网页
+
+<img src="docs/images/development-process.png" alt="SDD-driven development process from specification to the final interactive web experience" width="100%" />
+
+The project follows an SDD-driven process: define the experience and state flow, implement the 3D and service layers, validate each interaction, and iterate from an early WebGL prototype into the voice-driven final system.
+
 ## Core experience / 核心体验
 
 - 🌍 Explore an interactive low-poly 3D globe and narrative locations.
