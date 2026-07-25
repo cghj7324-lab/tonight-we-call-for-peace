@@ -1,0 +1,24 @@
+name: Feature request
+description: Suggest a thoughtful improvement to the experience.
+title: "[Idea]: "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like to improve?
+      description: Describe the idea and the experience it would create.
+    validations:
+      required: true
+  - type: textarea
+    id: value
+    attributes:
+      label: Why does it matter?
+      description: Explain how it supports accessibility, participation or the peace narrative.
+    validations:
+      required: true
+  - type: textarea
+    id: references
+    attributes:
+      label: References or sketches
+      description: Optional links, images or examples.
