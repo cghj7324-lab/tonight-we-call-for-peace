@@ -12,12 +12,14 @@
 [![CI](https://github.com/cghj7324-lab/tonight-we-call-for-peace/actions/workflows/ci.yml/badge.svg)](https://github.com/cghj7324-lab/tonight-we-call-for-peace/actions/workflows/ci.yml)
 [![Code License: MIT](https://img.shields.io/badge/Code_License-MIT-22C55E?style=flat-square)](LICENSE)
 [![Artwork: All Rights Reserved](https://img.shields.io/badge/Artwork-All_Rights_Reserved-E879F9?style=flat-square)](ASSET_LICENSE.md)
+[![GitHub stars](https://img.shields.io/github/stars/cghj7324-lab/tonight-we-call-for-peace?style=flat-square&logo=github)](https://github.com/cghj7324-lab/tonight-we-call-for-peace/stargazers)
+[![Latest release](https://img.shields.io/github/v/release/cghj7324-lab/tonight-we-call-for-peace?style=flat-square&logo=github)](https://github.com/cghj7324-lab/tonight-we-call-for-peace/releases/latest)
 
 <a href="https://124-156-177-91.sslip.io/">
   <img src="docs/images/tonight-we-call-for-peace-hero.png" alt="今夜我们呼唤和平——可交互的 3D 和平地球" width="100%" />
 </a>
 
-**[在线体验 / Live Demo](https://124-156-177-91.sslip.io/)**
+**[在线体验 / Live Demo](https://124-156-177-91.sslip.io/)** · **[最新版本 / Latest release](https://github.com/cghj7324-lab/tonight-we-call-for-peace/releases/latest)** · **[参与贡献 / Contribute](https://github.com/cghj7324-lab/tonight-we-call-for-peace/issues)**
 
 </div>
 
@@ -136,6 +138,22 @@ Thoughtful issues and pull requests are welcome. Please read [CONTRIBUTING.md](C
 
 Created and designed by **sonnygirl**<br />
 Contact: [1819541276@qq.com](mailto:1819541276@qq.com)
+
+## 帮助项目被看见 / Help this project reach more people
+
+如果这个项目触动了你，欢迎用真实的方式支持它：
+
+- ⭐ [为仓库点亮 Star](https://github.com/cghj7324-lab/tonight-we-call-for-peace)
+- 🔗 [分享在线体验](https://124-156-177-91.sslip.io/)
+- 🧩 [认领一个适合首次贡献的任务](https://github.com/cghj7324-lab/tonight-we-call-for-peace/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22)
+- 💬 [提出建议或新的和平叙事想法](https://github.com/cghj7324-lab/tonight-we-call-for-peace/issues/new/choose)
+
+If this project resonates with you, you can support it in an authentic way:
+
+- ⭐ [Star the repository](https://github.com/cghj7324-lab/tonight-we-call-for-peace)
+- 🔗 [Share the live experience](https://124-156-177-91.sslip.io/)
+- 🧩 [Pick a good first issue](https://github.com/cghj7324-lab/tonight-we-call-for-peace/issues?q=is%3Aissue%20state%3Aopen%20label%3A%22good%20first%20issue%22)
+- 💬 [Suggest an improvement or a new peace narrative](https://github.com/cghj7324-lab/tonight-we-call-for-peace/issues/new/choose)
 
 ## 授权 / License
 
