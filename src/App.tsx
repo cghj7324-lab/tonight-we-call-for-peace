@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from "react";
-import Globe from "./components/Globe";
-import DirectoryPanel from "./components/DirectoryPanel";
-import ConsolePanel from "./components/ConsolePanel";
-import SpeechConsole from "./components/SpeechConsole";
+import React, { useEffect, useState, Suspense, lazy } from "react";
+
+const Globe = lazy(() => import("./components/Globe"));
+const DirectoryPanel = lazy(() => import("./components/DirectoryPanel"));
+const ConsolePanel = lazy(() => import("./components/ConsolePanel"));
+const SpeechConsole = lazy(() => import("./components/SpeechConsole"));
 import { ConflictLocation } from "./types";
 import { Globe2, Heart, RefreshCw, Layers, Radio } from "lucide-react";
 
@@ -106,11 +107,13 @@ export default function App() {
   return (
     <div className="relative flex h-[100dvh] w-screen flex-col overflow-hidden bg-slate-950 font-sans text-slate-100" id="applet-viewport">
       <div className="absolute inset-0 z-0 h-full w-full" id="globe-rendering-background">
-        <Globe
-          locations={locations}
-          selectedLocationId={selectedLocationId}
-          onSelectLocation={handleSelectLocation}
-        />
+        <Suspense fallback={null}>
+          <Globe
+            locations={locations}
+            selectedLocationId={selectedLocationId}
+            onSelectLocation={handleSelectLocation}
+          />
+        </Suspense>
       </div>
 
       <div className="pointer-events-none absolute left-1/2 top-0 z-10 h-44 w-[70%] -translate-x-1/2 rounded-full bg-sky-500/5 blur-3xl" />
@@ -182,7 +185,9 @@ export default function App() {
       </div>
 
       <div className="pointer-events-auto absolute right-6 top-6 z-40 hidden md:block" id="desktop-floating-speech-console">
-        <SpeechConsole onSearchResult={handleSearchResult} />
+        <Suspense fallback={null}>
+          <SpeechConsole onSearchResult={handleSearchResult} />
+        </Suspense>
       </div>
 
       {isLoading && (
@@ -218,14 +223,16 @@ export default function App() {
             } ${showDirectory ? "md:pointer-events-auto md:flex" : "md:hidden"}`}
             id="directory-wrapper-cell"
           >
-            <DirectoryPanel
-              locations={locations}
-              selectedLocationId={selectedLocationId}
-              onSelect={handleSelectLocation}
-              onReset={handleResetSandbox}
-              isResetting={isResetting}
-              onClose={closeDirectory}
-            />
+            <Suspense fallback={<div className="flex h-full w-full items-center justify-center bg-slate-900/50 rounded-2xl"><div className="h-8 w-8 animate-spin rounded-full border-2 border-sky-500/20 border-t-sky-400" /></div>}>
+              <DirectoryPanel
+                locations={locations}
+                selectedLocationId={selectedLocationId}
+                onSelect={handleSelectLocation}
+                onReset={handleResetSandbox}
+                isResetting={isResetting}
+                onClose={closeDirectory}
+              />
+            </Suspense>
           </div>
 
           <div className="relative flex flex-1 flex-col items-center justify-center pointer-events-none" id="center-globe-hud-area" />
@@ -237,14 +244,16 @@ export default function App() {
               } ${selectedLocation ? "md:pointer-events-auto md:flex" : "md:hidden"}`}
               id="console-wrapper-cell"
             >
-              <ConsolePanel
-                location={selectedLocation}
-                onPostMessage={handlePostPeaceMessage}
-                onClose={() => {
-                  setSelectedLocationId(null);
-                  setMobileActiveView("globe");
-                }}
-              />
+              <Suspense fallback={<div className="flex h-full w-full items-center justify-center bg-slate-900/50 rounded-2xl"><div className="h-8 w-8 animate-spin rounded-full border-2 border-sky-500/20 border-t-sky-400" /></div>}>
+                <ConsolePanel
+                  location={selectedLocation}
+                  onPostMessage={handlePostPeaceMessage}
+                  onClose={() => {
+                    setSelectedLocationId(null);
+                    setMobileActiveView("globe");
+                  }}
+                />
+              </Suspense>
             </div>
           )}
         </div>
