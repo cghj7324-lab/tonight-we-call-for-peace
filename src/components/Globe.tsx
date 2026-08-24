@@ -2687,7 +2687,7 @@ export default function Globe({ locations, selectedLocationId, onSelectLocation 
           </p>
         </div>
       )}
-      <div ref={mountRef} className="w-full h-full touch-none cursor-grab active:cursor-grabbing" id="3d-globe-canvas" />
+      <div key="threejs-mount" ref={mountRef} className="w-full h-full touch-none cursor-grab active:cursor-grabbing" id="3d-globe-canvas" />
 
       {/* Floating 3D Tooltip for Hovered Hotspot */}
       {hoveredLocation && (

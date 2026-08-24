@@ -1,4 +1,4 @@
-﻿import React, { useState, useRef, useEffect } from "react";
+import React, { useState, useRef, useEffect } from "react";
 import { ConflictLocation, PeaceMessage } from "../types";
 import { 
   Heart, Mic, MicOff, Send, Volume2, VolumeX, Archive, Sparkles, 
@@ -39,6 +39,7 @@ export default function ConsolePanel({ location, onPostMessage, onClose }: Conso
   const [isPlaying, setIsPlaying] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isBlendPlaying, setIsBlendPlaying] = useState(false);
+  const [micError, setMicError] = useState<string | null>(null);
 
   // References
   const mediaRecorderRef = useRef<MediaRecorder | null>(null);
@@ -88,52 +89,48 @@ export default function ConsolePanel({ location, onPostMessage, onClose }: Conso
     stopAllBlendPlaying();
   };
 
-  // Canvas Web Audio visualizer loop
+  // Keep a ref in sync with isRecording so the RAF loop can read it without closures
+  const isRecordingRef = useRef(false);
+  useEffect(() => {
+    isRecordingRef.current = isRecording;
+  }, [isRecording]);
+
+  // Canvas Web Audio visualizer loop — runs once, driven by refs (never restarts on state changes)
   useEffect(() => {
     if (!canvasRef.current) return;
     const canvas = canvasRef.current;
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
-    let localAn: AnalyserNode | null = null;
-    let localDataArray: Uint8Array = new Uint8Array(0);
-
-    if (isRecording && analyserRef.current) {
-      localAn = analyserRef.current;
-      localDataArray = new Uint8Array(localAn.frequencyBinCount);
-    }
-
     let phase = 0;
+    let rafId: number;
 
     const renderWave = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       const w = canvas.width;
       const h = canvas.height;
 
-      if (isRecording && localAn) {
-        // Real sound level drawing
-        localAn.getByteFrequencyData(localDataArray);
-        
+      if (isRecordingRef.current && analyserRef.current) {
+        const localDataArray = new Uint8Array(analyserRef.current.frequencyBinCount);
+        analyserRef.current.getByteFrequencyData(localDataArray);
+
         ctx.beginPath();
-        ctx.strokeStyle = "#22d3ee"; // Neon cyan
+        ctx.strokeStyle = "#22d3ee";
         ctx.lineWidth = 2.5;
         ctx.lineJoin = "round";
 
         const sliceWidth = w / 30;
         ctx.moveTo(0, h / 2);
-
         for (let i = 0; i < 30; i++) {
           const val = localDataArray[Math.floor(i * (localDataArray.length / 30))] || 0;
           const amplitude = (val / 255) * (h / 2.2);
           const x = i * sliceWidth;
           const y = h / 2 + (i % 2 === 0 ? amplitude : -amplitude);
-          
           if (i === 0) ctx.moveTo(x, y);
-          else ctx.quadraticCurveTo(x - sliceWidth/2, y + (i % 2 === 0 ? -10 : 10), x, y);
+          else ctx.quadraticCurveTo(x - sliceWidth / 2, y + (i % 2 === 0 ? -10 : 10), x, y);
         }
         ctx.stroke();
 
-        // Draw glowing level bars
         ctx.fillStyle = "rgba(34, 211, 238, 0.15)";
         for (let i = 0; i < w; i += 6) {
           const val = localDataArray[Math.floor((i / w) * localDataArray.length)] || 0;
@@ -141,12 +138,10 @@ export default function ConsolePanel({ location, onPostMessage, onClose }: Conso
           ctx.fillRect(i, h / 2 - barHeight / 2, 4, barHeight);
         }
       } else {
-        // Moving calm template sine-wave
         ctx.beginPath();
-        ctx.strokeStyle = "rgba(56, 189, 248, 0.4)"; // Soft blue
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.4)";
         ctx.lineWidth = 1.5;
         phase += 0.05;
-
         for (let x = 0; x < w; x++) {
           const y = h / 2 + Math.sin(x * 0.03 + phase) * 8 * Math.cos(x * 0.01);
           if (x === 0) ctx.moveTo(x, y);
@@ -155,17 +150,16 @@ export default function ConsolePanel({ location, onPostMessage, onClose }: Conso
         ctx.stroke();
       }
 
-      animationFrameIdRef.current = requestAnimationFrame(renderWave);
+      rafId = requestAnimationFrame(renderWave);
     };
 
     renderWave();
 
     return () => {
-      if (animationFrameIdRef.current) {
-        cancelAnimationFrame(animationFrameIdRef.current);
-      }
+      cancelAnimationFrame(rafId);
     };
-  }, [isRecording]);
+  }, []); // empty deps — runs once, reads state via refs
+
 
   // Handle timer during record
   useEffect(() => {
@@ -195,10 +189,17 @@ export default function ConsolePanel({ location, onPostMessage, onClose }: Conso
     setAudioBlobUrl(null);
     setAudioBase64(null);
     setIsEncoding(false);
+    setMicError(null); // clear any previous mic error
     audioChunksRef.current = [];
     setRecordingSeconds(0);
 
     try {
+      // Check if getUserMedia is available at all
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        setMicError("此浏览器不支持麦克风录音（需要 HTTPS 或 Chrome/Firefox）。");
+        return;
+      }
+
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
       streamRef.current = stream;
 
@@ -256,9 +257,15 @@ export default function ConsolePanel({ location, onPostMessage, onClose }: Conso
 
       mediaRecorder.start();
       setIsRecording(true);
-    } catch (err) {
+    } catch (err: any) {
       console.error("Failed to access system microphone:", err);
-      alert("无法访问您的麦克风。请允许麦克风权限后，再进行声波呼唤。");
+      if (err.name === "NotAllowedError" || err.name === "PermissionDeniedError") {
+        setMicError("麦克风权限被拒绝，请在浏览器地址栏左侧点击🔒允许麦克风，然后刷新页面重试。");
+      } else if (err.name === "NotFoundError" || err.name === "DevicesNotFoundError") {
+        setMicError("未检测到麦克风设备，请确认麦克风已插入并被系统识别。");
+      } else {
+        setMicError(`麦克风启动失败：${err.message || "未知错误"}。请检查设备设置后重试。`);
+      }
     }
   };
 
@@ -395,7 +402,7 @@ export default function ConsolePanel({ location, onPostMessage, onClose }: Conso
             id={`msg-play-btn-${msg.id}`}
           >
             <Volume2 className="w-3.5 h-3.5" />
-            播放声波录音
+            <span>播放声波录音</span>
           </button>
         )}
       </div>
@@ -527,6 +534,13 @@ export default function ConsolePanel({ location, onPostMessage, onClose }: Conso
                 </div>
               )}
 
+              {micError && (
+                <div className="text-[11px] text-red-300 flex items-start gap-2 py-2 px-3 bg-red-950/30 border border-red-500/20 rounded-xl" id="mic-error-banner">
+                  <span className="text-red-400 font-bold flex-shrink-0 mt-0.5">🎙️</span>
+                  <span className="leading-relaxed">{micError}</span>
+                </div>
+              )}
+
               <div className="flex items-center justify-between" id="voice-recording-deck">
                 {!audioBlobUrl ? (
                   !isRecording ? (
@@ -536,7 +550,7 @@ export default function ConsolePanel({ location, onPostMessage, onClose }: Conso
                       id="record-start-btn"
                     >
                       <Mic className="w-4 h-4" />
-                      开始录制声波呼唤
+                      <span>开始录制声波呼唤</span>
                     </button>
                   ) : (
                     <button
@@ -545,7 +559,7 @@ export default function ConsolePanel({ location, onPostMessage, onClose }: Conso
                       id="record-stop-btn"
                     >
                       <Square className="w-4 h-4 fill-red-500" />
-                      结束并保存声波
+                      <span>结束并保存声波</span>
                     </button>
                   )
                 ) : (
@@ -557,7 +571,7 @@ export default function ConsolePanel({ location, onPostMessage, onClose }: Conso
                         id="record-preview-btn"
                       >
                         {isPlaying ? <Square className="w-3.5 h-3.5 fill-sky-400" /> : <Play className="w-3.5 h-3.5 fill-sky-400" />}
-                        {isPlaying ? "暂停试听" : "试听录音"}
+                        <span>{isPlaying ? "暂停试听" : "试听录音"}</span>
                       </button>
                       <button
                         onClick={() => { resetRecordingStates(); }}
@@ -576,7 +590,7 @@ export default function ConsolePanel({ location, onPostMessage, onClose }: Conso
                       id="voice-record-direct-submit"
                     >
                       <Send className="w-3 h-3" />
-                      {isSubmitting ? "正在发送声波..." : "发射当前声波呼唤"}
+                      <span>{isSubmitting ? "正在发送声波..." : "发射当前声波呼唤"}</span>
                     </button>
                   </div>
                 )}
